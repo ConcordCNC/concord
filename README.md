@@ -40,6 +40,7 @@ The internal reserve price is **not** a guaranteed external market price, a guar
 
 ## Documentation
 
+- [Concord Solidity source](contracts/Concord.sol)
 - [Protocol mechanics and tokenomics](docs/tokenomics.md)
 - [Contract lifecycle and closing rules](docs/lifecycle.md)
 - [Architecture and integration details](docs/architecture.md)
@@ -47,9 +48,9 @@ The internal reserve price is **not** a guaranteed external market price, a guar
 
 ## Repository scope
 
-This repository publishes project information and protocol documentation. The verified mainnet contract source can be inspected through the official BscScan link above.
+This repository publishes project information and protocol documentation. The Solidity contract source supplied by the project is included in [`contracts/Concord.sol`](contracts/Concord.sol). The BscScan verified source remains the authoritative reference for the deployed implementation.
 
-**This repository is not currently a complete source-code mirror of the deployed contract or the web application.** Do not assume that documentation alone reproduces or validates contract behavior. The deployed code remains the authoritative source for on-chain execution.
+**The repository includes project-supplied Solidity source and documentation, but not the complete web application source.** The GitHub copy has not been independently bytecode-matched against the deployed contract. Verify deployed contract code and behavior on BscScan before relying on this copy.
 
 ## Important notice
 
