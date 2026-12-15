@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/import-figures.yml'
+      - 'scripts/import_telegraph_images.py'
   workflow_dispatch:
 
 permissions:
