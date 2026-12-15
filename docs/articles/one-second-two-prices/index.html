@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131e">
+  <meta name="description" content="A $10 CNC purchase on PancakeSwap was followed one second later by a verifiable atomic arbitrage transaction. An on-chain case study of Concord's internal reserve and external price convergence.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="One Second, Two Prices — Concord's Arbitrage Mechanism in Action">
+  <meta property="og:description" content="How a $10 trade was followed in the next block by atomic arbitrage — and what the on-chain evidence means for Concord.">
+  <meta property="og:url" content="https://concordcnc.github.io/concord/articles/one-second-two-prices/">
+  <title>One Second, Two Prices | Concord (CNC)</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07131e;--panel:#102230;--panel2:#0e1e2b;--stroke:#304756;--text:#f2f7fa;--muted:#a9bac5;--green:#73eab8;--green2:#28b891;--gold:#ffcf62}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse 75% 700px at 90% 0%,#15372f 0%,transparent 65%),var(--bg);color:var(--text);font:17px/1.76 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+    a{color:var(--green);text-underline-offset:4px}a:hover{color:#caffdf}p{margin:0 0 1.1em}h1,h2,h3{line-height:1.24;letter-spacing:-.03em}h2{font-size:clamp(1.6rem,3.8vw,2.2rem);margin:2.55em 0 .7em}h3{font-size:1.16rem;margin:1.35em 0 .4em}strong{font-weight:760;color:#fff}
+    .frame{max-width:1220px;margin:auto;padding:0 22px}.nav{border-bottom:1px solid #ffffff1a;background:#07131ecc;backdrop-filter:blur(16px);position:sticky;top:0;z-index:5}.nav-inner{height:74px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:800;letter-spacing:.015em;font-size:1.12rem}.mark{width:37px;height:37px;display:block}.nav-links{display:flex;gap:23px;font-size:.81rem;font-weight:650}.nav-links a{color:#b4c5ca;text-decoration:none}.nav-links a:hover{color:#fff}
+    .hero{text-align:center;padding:80px 10px 49px}.kicker{color:var(--green);letter-spacing:.21em;font-weight:750;font-size:.76rem;text-transform:uppercase}.hero h1{max-width:900px;margin:17px auto 19px;font-size:clamp(2.7rem,6.6vw,5.3rem);line-height:1.06;font-weight:830;letter-spacing:-.06em}.hero .sub{max-width:810px;margin:0 auto 25px;color:#bbcbd4;font-size:clamp(1.13rem,2.4vw,1.42rem);line-height:1.5}.meta{color:#8ca8b3;font-size:.82rem;letter-spacing:.04em}
+    .article{max-width:855px;margin:auto}.lede{font-size:1.24rem;line-height:1.73;color:#d4e4e9}.article ul{padding-left:22px;margin-top:0}.article li{margin:0 0 .55em}.article em{color:#d9ece7}.article > p,.article > h2,.article > h3,.article > ul,.article > .stages,.article > .stat-grid,.article > .footnote{max-width:790px;margin-left:auto;margin-right:auto}
+    .visual{margin:52px auto 65px;background:linear-gradient(145deg,#102635,#0b1725 52%,#102d2c);border:1px solid #35535d;border-radius:20px;box-shadow:0 28px 62px #0006;overflow:hidden;padding:32px 32px 27px;position:relative}.visual:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--green2),transparent)}.vtop{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:29px;font-size:.79rem;letter-spacing:.06em;font-weight:750;color:#c9dadd}.vtop .chain{color:var(--gold);font-size:.77rem;white-space:nowrap}.vtitle{margin:0;text-align:center;letter-spacing:-.025em;font-size:clamp(1.23rem,3.3vw,2rem);line-height:1.2;font-weight:860}.vdesc{text-align:center;font-size:.91rem;color:#bacbd2;margin:8px 0 23px}.vline{height:1px;background:linear-gradient(90deg,transparent,#58c7a6,transparent);margin:20px 0 24px}.card{background:linear-gradient(135deg,#193244aa,#0f2436aa);border:1px solid #46616b;border-radius:13px;padding:17px 19px}.card+.card{margin-top:13px}.card small{color:#bbced5}.accent{color:var(--green);font-weight:800}.vfoot{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:2px;margin-top:25px;padding-top:18px;border-top:1px solid #35525c;color:#cbd9dd;font-size:.82rem;text-align:center}.vfoot a{text-decoration:none}.keyline{background:#1b3d38;border:1px solid #56cba3;border-radius:12px;padding:17px 20px;margin-top:22px;font-size:.94rem;line-height:1.56;color:#e3f7ef}.keyline strong{color:var(--green)}
+    .time{display:flex;gap:20px;align-items:flex-start}.time .when{font-size:.85rem;color:var(--green);font-weight:850;white-space:nowrap;letter-spacing:.02em}.time b{font-size:1.02rem;display:block;line-height:1.35}.time p{font-size:.94rem;line-height:1.48;color:#b8cbd3;margin:4px 0 0}.time +.time{margin-top:12px}.arrow{display:flex;justify-content:center;margin:10px 0;color:var(--green);font-size:1.35rem}
+    .mini-flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:15px}.mini-flow .card{padding:13px 10px;text-align:center;line-height:1.35;font-size:.77rem;min-height:110px;display:flex;flex-direction:column;justify-content:center;gap:8px}.mini-flow .sym{font-size:1.45rem;color:var(--green)}.mini-flow .card+.card{margin:0}
+    .tx{display:grid;grid-template-columns:48px 1fr;gap:11px;align-items:start;position:relative;margin:0 0 12px}.num{width:39px;height:39px;display:grid;place-items:center;background:linear-gradient(135deg,#206d58,#0b493f);border:1px solid #4de3a1;border-radius:10px;color:#fff;font-weight:850;font-size:1.2rem}.tx .card{margin:0}.tx strong{font-size:1rem}.tx p{color:#c6d6dc;font-size:.86rem;line-height:1.5;margin:5px 0 0}.tx .cash{color:var(--green);font-weight:750}.tx:after{content:"";position:absolute;top:44px;bottom:-14px;left:19px;border-left:1px dashed #73eab882}.tx:last-child:after{display:none}
+    .three{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.three .card{text-align:center;padding:18px 11px;margin:0}.three .state{display:block;color:#b6c8ce;font-size:.76rem;font-weight:750;text-transform:uppercase;letter-spacing:.045em;min-height:35px;line-height:1.35}.three .price{display:block;color:#fff;font-size:clamp(.87rem,2vw,1.28rem);font-weight:820;margin-top:7px;letter-spacing:-.015em}.three .pct{color:var(--green);font-size:clamp(1.25rem,3vw,1.8rem);font-weight:850;display:block;margin-top:5px}.three small{display:block;line-height:1.35;margin-top:4px}
+    .graph{margin:22px 0 8px;padding:8px;border:1px solid #395365;border-radius:12px;background:#071926}.graph svg{width:100%;height:auto;display:block}.graph text{font:11px ui-sans-serif,system-ui,sans-serif;fill:#baccd4}.graph .tick{stroke:#25404c;stroke-width:1}.graph .trend{stroke:#72eab8;stroke-width:3;fill:none}.graph .gap{stroke:#dbece5;stroke-width:2;fill:none;stroke-dasharray:6 6}.graph circle{fill:#72eab8;stroke:#0c2430;stroke-width:3}
+    .summary-cards{display:grid;grid-template-columns:1fr 1fr;gap:11px}.summary-cards .card{margin:0}.summary-cards .big{display:block;color:var(--green);font-size:1.75rem;font-weight:850;line-height:1.3}.summary-cards b{font-size:.93rem}.summary-cards p{font-size:.81rem;color:#c3d4d8;line-height:1.4;margin:4px 0 0}
+    .source{background:#0e2730;border-left:3px solid var(--green);border-radius:0 12px 12px 0;padding:20px 23px;margin:45px auto}.source a{overflow-wrap:anywhere}.source p:last-child{margin:0}.footer{text-align:center;color:#95afb5;border-top:1px solid #274048;margin-top:70px;padding:35px 20px 50px;font-size:.9rem}.footer a{color:#b6e4d1;text-decoration:none}.sp{color:#a7bac2;font-size:.94rem}
+    @media(max-width:620px){body{font-size:16px}.nav-inner{height:64px}.nav-links{gap:13px;font-size:.7rem}.nav-links a:nth-child(2){display:none}.hero{padding:55px 3px 28px}.hero h1{font-size:2.8rem}.visual{border-radius:15px;padding:23px 15px 20px;margin:38px -7px 49px}.vtop{font-size:.65rem}.mini-flow{grid-template-columns:1fr 1fr}.mini-flow .card{min-height:85px}.three{gap:5px}.three .card{padding:13px 6px}.three .price{font-size:.72rem}.three .state{font-size:.63rem}.three small{font-size:.63rem}.summary-cards{grid-template-columns:1fr}.time{display:block}.time .when{margin-bottom:4px;display:block}.visual .vdesc{font-size:.82rem}.tx{grid-template-columns:38px 1fr;gap:7px}.num{width:33px;height:33px}.tx:after{left:16px;top:38px}.tx .card{padding:13px}.vfoot{font-size:.75rem}} 
+    @media(prefers-reduced-motion:no-preference){a{transition:color .2s ease}}
+  </style>
+</head>
+<body>
+<header class="nav"><div class="frame nav-inner"><a class="brand" href="../../"><svg class="mark" viewBox="0 0 80 80" aria-hidden="true"><path fill="none" stroke="#71e9b5" stroke-width="9" stroke-dasharray="43 4 25 6 46 6" d="M66 20 A33 33 0 1 0 66 60"/><path d="M17 49 37 26 45 42 61 24" fill="none" stroke="#71e9b5" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/></svg>Concord <span style="color:#8ba3ab">/ Research</span></a><nav class="nav-links"><a href="../../">Articles</a><a href="https://concordcnc.com">Website</a><a href="https://github.com/ConcordCNC/concord">GitHub</a></nav></div></header>
+<main class="frame">
+<section class="hero"><div class="kicker">On-chain case study · BNB Chain</div><h1>One Second.<br>Two Prices.</h1><p class="sub">How a $10 DEX purchase was followed by a real atomic arbitrage transaction — and what that tells us about Concord.</p><div class="meta">DECEMBER 15, 2026 &nbsp;·&nbsp; CONCORD (CNC)</div></section>
+<article class="article">
+<p class="lede">Sometimes, the most interesting developments happen without any announcement or preparation.</p>
+<p>On December 15, 2026, we witnessed something remarkable: a small <strong>$10 purchase of Concord (CNC)</strong> on PancakeSwap was followed just <strong>one second later</strong> by a sophisticated arbitrage transaction.</p>
+<p>What makes this event interesting is not the amount of money involved. <strong>It's what happened behind the scenes — and what it reveals about Concord's economic model.</strong></p>
+
+<figure class="visual" role="img" aria-label="One second, two prices. At 05:43:19 UTC the founder bought 91,985 CNC for 10 USDT. One second later an atomic arbitrage flash loan purchased CNC through Concord and sold it on PancakeSwap, reducing the price difference.">
+<div class="vtop"><span>◉ &nbsp;CONCORD (CNC)</span><span class="chain">⬡ &nbsp;BNB CHAIN</span></div><div class="vtitle">ONE SECOND, TWO PRICES</div><p class="vdesc">A $10 DEX trade followed by real on-chain arbitrage</p><div class="vline"></div>
+<div class="card time"><span class="when">05:43:19 UTC</span><div><b>Founder buy on PancakeSwap</b><p>10 USDT &nbsp;→&nbsp; 91,985 CNC</p></div></div><div class="arrow">↓</div>
+<div class="card time"><span class="when">05:43:20 UTC</span><div><b>Atomic arbitrage in the next block</b><p>One transaction, multiple DeFi protocols.</p></div></div>
+<div class="mini-flow"><div class="card"><span class="sym">▤</span><span>Flash loan<br><b>7.49623 USDT</b></span></div><div class="card"><span class="sym">◇</span><span>Buy CNC<br>through Concord</span></div><div class="card"><span class="sym">⇄</span><span>Sell CNC<br>on PancakeSwap</span></div><div class="card"><span class="sym">↺</span><span>Repay<br>flash loan</span></div></div>
+<div class="keyline"><strong>Result:</strong> The external market price rose, then a real arbitrage transaction narrowed the gap between Concord's internal and external prices.</div><div class="vfoot"><b>Concord — Harmony Through Mathematics</b><a href="https://concordcnc.com">concordcnc.com</a></div>
+</figure>
+
+<h2>It Started With a $10 Purchase</h2>
+<p>At <strong>05:43:19 UTC</strong>, Concord's founder purchased approximately <strong>91,985 CNC for 10 USDT</strong> through PancakeSwap.</p>
+<p>At the time, the CNC/USDT pool had relatively limited liquidity, so even this modest purchase was enough to move the external market price.</p>
+<p>The CNC price increased from approximately <strong>$0.00010616 to $0.00011078</strong> — a rise of about <strong>4.35%</strong>.</p>
+<p>Nothing unusual so far. This is how decentralized exchanges operate: when someone buys tokens from a liquidity pool, the price adjusts according to the pool's mathematical formula.</p>
+<p>But what happened next was much more interesting.</p>
+
+<h2>One Second Later</h2>
+<p>At <strong>05:43:20 UTC</strong>, in the very next block, another blockchain address executed a complex transaction.</p>
+<p>Initially, it appeared to be an ordinary sale of approximately 70,072 CNC. However, a detailed analysis of the blockchain transaction revealed an entirely different story.</p>
+<h3>1. Borrowing USDT</h3><p>The execution contract borrowed approximately <strong>7.49623 USDT</strong> through a flash loan from Lista DAO's Moolah protocol. A flash loan allows capital to be borrowed and repaid within a single blockchain transaction.</p>
+<h3>2. Purchasing CNC Directly From Concord</h3><p>The borrowed USDT was transferred into Concord's internal smart contract. In return, the contract minted approximately <strong>70,072 CNC</strong> for the execution contract, along with approximately <strong>359 CNC</strong> for the project owner under the standard tokenomics rules.</p>
+<h3>3. Selling CNC on PancakeSwap</h3><p>The newly minted CNC was immediately sold into the CNC/USDT liquidity pool. The sale returned approximately <strong>7.61858 USDT</strong>.</p>
+<h3>4. Repaying the Loan</h3><p>The original 7.49623 USDT was returned to the lending protocol. The remaining approximately <strong>0.12235 USDT</strong> represented the positive trading surplus before gas and other execution-related payments.</p>
+<p>The remaining funds were converted into BNB. The final net income of the operator could not be fully established from the available transaction traces.</p>
+<p><strong>All these operations happened within a single successful blockchain transaction.</strong> This is known as <em>atomic arbitrage</em>.</p>
+
+<figure class="visual" role="img" aria-label="Step-by-step atomic arbitrage: flash loan 7.49623 USDT, buy 70,072 CNC via Concord, sell for 7.61858 USDT on PancakeSwap, repay loan and convert positive remaining funds to BNB.">
+<div class="vtop"><span>◉ &nbsp;CONCORD (CNC)</span><span class="chain">⬡ &nbsp;BNB CHAIN</span></div><div class="vtitle">INSIDE THE ARBITRAGE TRANSACTION</div><p class="vdesc">A real one-transaction sequence on BNB Chain</p><div class="vline"></div>
+<div class="tx"><span class="num">1</span><div class="card"><strong>Flash loan</strong><p>Borrowed <span class="cash">7.49623 USDT</span> from Lista DAO: Moolah.</p></div></div>
+<div class="tx"><span class="num">2</span><div class="card"><strong>Buy through Concord</strong><p><span class="cash">7.49623 USDT</span> added to the reserve.<br><span class="cash">70,072.018062 CNC</span> minted to the executor.<br>359.343682 CNC minted to the owner.</p></div></div>
+<div class="tx"><span class="num">3</span><div class="card"><strong>Sell on PancakeSwap</strong><p>70,072.018062 CNC sold into the pool.<br><span class="cash">7.61858489 USDT</span> received.</p></div></div>
+<div class="tx"><span class="num">4</span><div class="card"><strong>Repay the loan</strong><p><span class="cash">7.49623 USDT</span> returned to the lender.</p></div></div>
+<div class="tx"><span class="num">5</span><div class="card"><strong>Positive remainder</strong><p><span class="cash">0.122354355 USDT</span> left before gas and other execution-related payments; then exchanged into WBNB / BNB.</p></div></div>
+<div class="keyline"><strong>Atomic arbitrage</strong> = borrow, buy, sell, and repay — all inside one successful transaction hash.</div><div class="vfoot"><b>Concord — Harmony Through Mathematics</b><a href="https://concordcnc.com">concordcnc.com</a></div>
+</figure>
+
+<h2>Why Did This Happen?</h2>
+<p>To understand the significance, we need to remember one of Concord's defining characteristics: <strong>Concord has two distinct pricing mechanisms.</strong></p>
+<p>The first is the <strong>internal contract rate</strong>, calculated from the USDT reserve and the total CNC supply.</p>
+<p>The second is the <strong>external market price</strong>, determined by trading activity on PancakeSwap.</p>
+<p>These prices do not have to be identical. When the market price rises sufficiently above the effective cost of purchasing CNC through the contract, an arbitrage opportunity may appear.</p>
+<p>A trader can purchase CNC through the contract and sell it on the exchange. This creates two simultaneous effects:</p>
+<ul><li><strong>USDT enters Concord's internal reserve.</strong></li><li><strong>CNC enters the external liquidity pool,</strong> creating downward pressure on the market price.</li></ul>
+<p>As a result, the difference between the two pricing mechanisms can become smaller. <strong>That is exactly what we observed.</strong></p>
+
+<h2>The Results, Measured on-Chain</h2>
+<p>The blockchain data tells a clear story of how Concord's external market price reacted to the initial purchase and the subsequent arbitrage.</p>
+<div class="stages">
+<h3>Before the purchase</h3><p>External CNC price: <strong>$0.00010616</strong><br>Difference above the internal reserve/supply rate: <strong>1.78%</strong></p>
+<h3>After the $10 purchase</h3><p>External CNC price: <strong>$0.00011078</strong><br>Difference above the internal reserve/supply rate: <strong>6.21%</strong></p>
+<h3>After the arbitrage</h3><p>External CNC price: <strong>$0.00010724</strong><br>Difference above the internal reserve/supply rate: <strong>2.78%</strong></p>
+</div>
+<p><strong>Approximately 76.6% of the initial external price increase was reversed by a single arbitrage transaction.</strong></p>
+
+<figure class="visual" role="img" aria-label="The external CNC spot price moved from 0.00010616 dollars to 0.00011078 after the purchase and to 0.00010724 after arbitrage. The external-to-internal difference went from 1.78 to 6.21 to 2.78 percent. About 76.6 percent of the spike was reversed.">
+<div class="vtop"><span>◉ &nbsp;CONCORD (CNC)</span><span class="chain">⬡ &nbsp;BNB CHAIN</span></div><div class="vtitle">PRICE CONVERGENCE IN REAL TIME</div><p class="vdesc">How the gap narrowed after the arbitrage transaction</p><div class="vline"></div>
+<div class="three"><div class="card"><span class="state">Before founder buy</span><span class="price">$0.00010616</span><small>Gap above internal rate</small><span class="pct">1.78%</span></div><div class="card"><span class="state">After founder buy</span><span class="price">$0.00011078</span><small>Gap above internal rate</small><span class="pct">6.21%</span></div><div class="card"><span class="state">After arbitrage</span><span class="price">$0.00010724</span><small>Gap above internal rate</small><span class="pct">2.78%</span></div></div>
+<div class="keyline" style="text-align:center">About <strong style="font-size:1.5rem">76.6%</strong> of the external price spike was reversed.</div>
+<div class="graph"><svg viewBox="0 0 690 250" aria-label="Two line chart: external CNC price and percentage gap. Both rose after the founder buy then fell following arbitrage." role="img"><path class="tick" d="M55 42H651 M55 92H651 M55 142H651 M55 192H651"/><text x="12" y="46">$0.000112</text><text x="12" y="96">$0.000110</text><text x="12" y="146">$0.000108</text><text x="12" y="196">$0.000106</text><path d="M120 189L345 65L573 164" class="trend"/><path d="M120 204L345 84L573 175" class="gap"/><circle cx="120" cy="189" r="6"/><circle cx="345" cy="65" r="6"/><circle cx="573" cy="164" r="6"/><text x="78" y="225">Before buy</text><text x="294" y="225">After buy</text><text x="522" y="225">After arbitrage</text><text x="106" y="174">1.78%</text><text x="332" y="107">6.21%</text><text x="563" y="191">2.78%</text></svg></div>
+<div class="keyline">The market price did not return exactly to the internal rate: executable prices include Concord issuance deductions, DEX fees, and price impact.</div><div class="vfoot"><b>Concord — Harmony Through Mathematics</b><a href="https://concordcnc.com">concordcnc.com</a></div>
+</figure>
+
+<p>The market price did not return exactly to its previous level, nor did it become identical to the internal rate. That is expected: direct contract purchases involve token issuance deductions, and PancakeSwap transactions involve trading fees and price impact.</p>
+<p><strong>Arbitrage responds to executable prices after costs</strong>, not simply two numbers displayed on a chart.</p>
+
+<h2>What Changed Inside Concord?</h2>
+<p>The transaction also affected the project's internal economy.</p>
+<p><strong>The USDT reserve increased by approximately 7.49623 USDT.</strong></p>
+<p>The contract issued approximately <strong>70,431 new CNC</strong> in total, including the owner's allocation.</p>
+<p>The internal reserve-per-token rate increased by approximately <strong>0.032%</strong>.</p>
+<p>Importantly, the subsequent sale on PancakeSwap did not withdraw USDT from Concord's internal reserve. It was a trade against the separate external liquidity pool.</p>
+<p>This illustrates how activity across the two markets can interact without merging their reserves into a single pool.</p>
+
+<h2>Was It an Arbitrage Bot?</h2>
+<p>The evidence strongly suggests automated execution. The trade occurred in the next block, involved a flash loan, multiple smart-contract interactions, precise token amounts, and repayment within a single transaction.</p>
+<p>The same execution infrastructure has also appeared in other complex trading operations.</p>
+<p>However, blockchain records cannot reveal the software used, the identity of the operator, or exactly how the trading opportunity was detected.</p>
+<p>What we can establish is that <strong>a real atomic arbitrage transaction took place using Concord's internal purchase mechanism and PancakeSwap.</strong></p>
+
+<h2>What Does This Mean for Concord?</h2>
+<p>This event gives us something more valuable than a theoretical explanation.</p>
+<p><strong>We now have a verifiable real-world example of price convergence between Concord's internal and external markets.</strong></p>
+<p>It demonstrates that:</p>
+<ul>
+<li>CNC can be acquired directly through Concord and immediately traded on PancakeSwap within one transaction.</li>
+<li>A price difference can create an economically viable arbitrage opportunity.</li>
+<li>Such a transaction can increase the internal USDT reserve while reducing the external market-price gap.</li>
+<li>The mechanism can operate through ordinary blockchain infrastructure without intervention by the project owner.</li>
+</ul>
+
+<figure class="visual" role="img" aria-label="Why this event matters: the internal USDT reserve increased by 7.4962305 USDT; 70,431.361744 new CNC issued; internal reserve-per-token rate rose about 0.0320 percent; no manual owner action was required.">
+<div class="vtop"><span>◉ &nbsp;CONCORD (CNC)</span><span class="chain">⬡ &nbsp;BNB CHAIN</span></div><div class="vtitle">WHY THIS EVENT MATTERS</div><p class="vdesc">What the on-chain case demonstrated</p><div class="vline"></div>
+<div class="summary-cards"><div class="card"><b>Internal reserve increased</b><span class="big">+7.4962305 USDT</span><p>Additional reserves entered Concord's smart contract.</p></div><div class="card"><b>New CNC was issued</b><span class="big">+70,431.361744</span><p>70,072.018062 CNC to the executor; 359.343682 CNC to the owner.</p></div><div class="card"><b>Internal rate moved up</b><span class="big">+0.0320%</span><p>Increase in the reserve-per-token rate.</p></div><div class="card"><b>Real mechanism, real conditions</b><span class="big" style="font-size:1.3rem">On-chain proof</span><p>No manual owner intervention. Standard blockchain infrastructure. Real interaction of the two prices.</p></div></div>
+<div class="keyline"><strong>One verified case, not a guarantee:</strong> It demonstrates that Concord's dual-price mechanism can operate under live market conditions without eliminating market risk.</div><div class="vfoot"><b>Concord — Harmony Through Mathematics</b><a href="https://concordcnc.com">concordcnc.com</a></div>
+</figure>
+
+<p>This single event does not guarantee future arbitrage, eliminate market risks, or prove that prices will always converge.</p>
+<p>But it provides direct on-chain evidence that an important part of Concord's mathematical economic model works under real market conditions.</p>
+<p>And perhaps the most remarkable detail?</p>
+<p><strong>The entire sequence began with a purchase of just $10.</strong></p>
+<p>The size of the transaction was small. The significance of the observation is much greater.</p>
+
+<div class="source" id="evidence"><h3 style="margin-top:0">Verify the Evidence</h3><p>This event is publicly recorded on BNB Smart Chain. The contract is verified and its source code is available for inspection.</p><p><a href="https://bscscan.com/tx/0xea3a5c095ab77c1a7aa79f1dace2ed693ac318d97b42554e413c8e684091c647" target="_blank" rel="noopener noreferrer">View the arbitrage transaction on BscScan ↗</a></p><p><a href="https://bscscan.com/address/0x012f972198152a495602800aDEB7e6445dAcf692#code" target="_blank" rel="noopener noreferrer">View the Concord contract ↗</a></p></div>
+</article>
+</main><footer class="footer"><strong>Concord — Harmony Through Mathematics.</strong><br><a href="https://concordcnc.com">concordcnc.com</a> &nbsp;·&nbsp; <a href="https://github.com/ConcordCNC/concord">GitHub</a><br><span class="sp">Research publication · December 15, 2026</span></footer>
+</body></html>
