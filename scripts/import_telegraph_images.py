@@ -59,6 +59,8 @@ def candidate_urls():
         try:
             raw = get_bytes(url).decode("utf-8", "replace")
             print("Fetched", mode, "characters:", len(raw))
+            snippets = re.findall(r"https?://[^\\s\\\"<>]{2,240}", html.unescape(raw), re.I)
+            print("Public URL samples", mode, [x[:180] for x in snippets[:30]])
             if mode == "api":
                 obj = json.loads(raw)
                 if obj.get("ok"):
